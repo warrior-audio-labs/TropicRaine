@@ -1,10 +1,6 @@
 # Tropic Raine
 
-<!-- OWNER DESCRIPTION TEXT GOES HERE: the module owner will type/paste the
-     description of what this module is. The agent replaces this comment block
-     with that verbatim text. Everything below is written by the agent. -->
-
-_Placeholder — module description to be supplied by the owner._
+This is Tropic Rain, a plug in for VCV Rack.I made it because I wanted to sequence African and Caribbean melodies for the longest time.When VCV rack became accessible, I decided to make this for myself so I could use it in my own live sets.It is a sequencer that uses African and Caribbean rhythms to create melodies and bass lines in the VCV rack modular environment. It is 100% compatible with rack access and should be 100% usable by blind users using screen readers. It was vibe-coded with AI, open code specifically. I am not a software developer and do not claim to be. For users feel free to download and enjoy this plugin, and for developers if you feel you can make a meaningful contribution or improvement to this plugin, please feel free to submit your contributions for review.
 
 An accessible 1-voice Latin/African/Caribbean-inspired melody sequencer for
 VCV Rack, built RackAccess-first in the focused-cell editing pattern: four
