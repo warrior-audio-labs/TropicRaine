@@ -1,0 +1,26 @@
+{
+  "slug": "TropicRaine",
+  "name": "Tropic Raine",
+  "version": "2.0.0",
+  "license": "GPL-3.0-or-later",
+  "brand": "Warrior Audio Labs",
+  "author": "Warrior Audio Labs",
+  "authorEmail": "",
+  "authorUrl": "https://github.com/warrior-audio-labs",
+  "pluginUrl": "https://github.com/warrior-audio-labs/TropicRaine",
+  "manualUrl": "https://github.com/warrior-audio-labs/TropicRaine",
+  "sourceUrl": "https://github.com/warrior-audio-labs/TropicRaine",
+  "donateUrl": "",
+  "changelogUrl": "",
+  "modules": [
+    {
+      "slug": "TropicRaine",
+      "name": "Tropic Raine",
+      "description": "Accessible 1-voice Latin/African/Caribbean-inspired melody sequencer with pattern variation, scale/root/transpose controls, and RackAccess-friendly editing.",
+      "tags": [
+        "Sequencer",
+        "Clock generator"
+      ]
+    }
+  ]
+}

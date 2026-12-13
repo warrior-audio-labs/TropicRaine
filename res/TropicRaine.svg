@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="380" viewBox="0 0 240 380">
+  <rect width="240" height="380" fill="#23303a"/>
+  <rect x="4" y="4" width="232" height="372" rx="4" fill="none" stroke="#9ab0c0" stroke-width="1"/>
+  <text x="10" y="20" fill="#f2f2f2" font-family="Arial, sans-serif" font-size="13" font-weight="bold">Tropic Raine</text>
+  <text x="120" y="20" fill="#c8d8e2" font-family="Arial, sans-serif" font-size="7">Warrior Audio Labs</text>
+
+  <text x="8" y="26" fill="#d7e6f0" font-family="Arial, sans-serif" font-size="6">Transport</text>
+  <text x="8" y="52" fill="#d7e6f0" font-family="Arial, sans-serif" font-size="6">Pattern</text>
+  <text x="8" y="80" fill="#d7e6f0" font-family="Arial, sans-serif" font-size="6">Pattern CVs</text>
+  <text x="8" y="108" fill="#d7e6f0" font-family="Arial, sans-serif" font-size="6">Pitch/Scale</text>
+  <text x="8" y="136" fill="#d7e6f0" font-family="Arial, sans-serif" font-size="6">Transpose CVs / Fill</text>
+  <text x="8" y="164" fill="#d7e6f0" font-family="Arial, sans-serif" font-size="6">Variation</text>
+  <text x="8" y="192" fill="#d7e6f0" font-family="Arial, sans-serif" font-size="6">Step editor</text>
+  <text x="120" y="278" fill="#d7e6f0" font-family="Arial, sans-serif" font-size="6" text-anchor="middle">Steps 1-16 (selected bar)</text>
+  <text x="8" y="324" fill="#d7e6f0" font-family="Arial, sans-serif" font-size="6">Outputs: Pitch CV / Gate / Clock / Reset / End</text>
+
+  <text x="8" y="372" fill="#9fb3a5" font-family="Arial, sans-serif" font-size="6">CV: Bank/Pattern 0-10V. Pitch output 1V/oct.</text>
+</svg>
