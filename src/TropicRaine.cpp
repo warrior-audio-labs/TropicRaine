@@ -250,7 +250,9 @@ struct TropicRaine : Module {
 	};
 
 	PatternData customPattern;
+	std::string customSourceName = "Fresh custom pattern";
 	PatternData undoPatternSnapshot;
+	std::string undoSourceName = "Fresh custom pattern";
 	bool hasUndoPatternSnapshot = false;
 	PatternData barClipboard;
 	bool hasBarClipboard = false;
@@ -457,6 +459,7 @@ struct TropicRaine : Module {
 
 	void saveUndoPatternSnapshot() {
 		undoPatternSnapshot = customPattern;
+		undoSourceName = customSourceName;
 		hasUndoPatternSnapshot = true;
 	}
 
@@ -464,6 +467,7 @@ struct TropicRaine : Module {
 		if (isPatternLocked()) return false;
 		if (!hasUndoPatternSnapshot) return false;
 		customPattern = undoPatternSnapshot;
+		customSourceName = undoSourceName;
 		params[PATTERN_BANK_PARAM].setValue(3.f);
 		params[PATTERN_PARAM].setValue(0.f);
 		hasUndoPatternSnapshot = false;
@@ -554,6 +558,7 @@ struct TropicRaine : Module {
 			int pat = patternIndex(bank);
 			saveUndoPatternSnapshot();
 			if (bank != 3) {
+				customSourceName = sourceLabelForBankPattern(bank, pat);
 				for (int si = 0; si < MAX_STEPS; si++) customPattern.step[si] = getBaseStep(bank, pat, si);
 				params[PATTERN_BANK_PARAM].setValue(3.f);
 				params[PATTERN_PARAM].setValue(0.f);
@@ -634,6 +639,7 @@ struct TropicRaine : Module {
 			int pat = patternIndex(bank);
 			saveUndoPatternSnapshot();
 			if (bank != 3) {
+				customSourceName = sourceLabelForBankPattern(bank, pat);
 				for (int i = 0; i < MAX_STEPS; i++) customPattern.step[i] = getBaseStep(bank, pat, i);
 			}
 			customPattern.step[s].note = note;
@@ -734,6 +740,26 @@ struct TropicRaine : Module {
 
 	bool isPatternLocked() {
 		return params[PATTERN_LOCK_PARAM].getValue() > 0.5f;
+	}
+
+	std::string bankName(int bank) const {
+		static const char* names[BANKS] = {"Afro-Caribbean", "Latin", "African-Caribbean", "Custom"};
+		int b = clamp(bank, 0, BANKS - 1);
+		return names[b];
+	}
+
+	std::string patternName(int bank, int pat) const {
+		int b = clamp(bank, 0, BANKS - 1);
+		if (banks[b].empty()) return "Pattern 1";
+		int p = clamp(pat, 0, (int)banks[b].size() - 1);
+		if (banks[b][p].name.empty()) return string::f("Pattern %d", p + 1);
+		return banks[b][p].name;
+	}
+
+	std::string sourceLabelForBankPattern(int bank, int pat) const {
+		int b = clamp(bank, 0, BANKS - 1);
+		if (b == 3) return "Fresh custom pattern";
+		return "Derived from " + bankName(b) + " — " + patternName(b, pat);
 	}
 
 	int rawBankIndex() {
@@ -1157,6 +1183,7 @@ struct TropicRaine : Module {
 			json_array_append_new(steps, st);
 		}
 		json_object_set_new(rootJ, "customPattern", steps);
+		json_object_set_new(rootJ, "customSourceName", json_string(customSourceName.c_str()));
 		json_object_set_new(rootJ, "shiftBarCounter", json_integer(shiftBarCounter));
 		json_object_set_new(rootJ, "patternAdvanceOffset", json_integer(patternAdvanceOffset));
 		json_object_set_new(rootJ, "lockedBank", json_integer(lockedBank));
@@ -1169,6 +1196,9 @@ struct TropicRaine : Module {
 		if (!rootJ) return;
 		json_t* r = json_object_get(rootJ, "running");
 		if (r) running = json_boolean_value(r);
+		json_t* csn = json_object_get(rootJ, "customSourceName");
+		if (csn && json_is_string(csn)) customSourceName = json_string_value(csn);
+		else customSourceName = "Fresh custom pattern";
 		json_t* cs = json_object_get(rootJ, "currentStep");
 		if (cs) currentStep = clamp((int)json_integer_value(cs), 0, MAX_STEPS - 1);
 		json_t* steps = json_object_get(rootJ, "customPattern");
@@ -1239,6 +1269,7 @@ struct TropicRaine : Module {
 		heldSwing = computeEffectiveSwing();
 		clearRatchetSchedule();
 		timeSinceLastAdvance = 0.f;
+		customSourceName = "Fresh custom pattern";
 		// Force a clean editor resync so reset/default param values are never
 		// interpreted as a user edit that could overwrite the custom pattern.
 		lastBank = -1;
@@ -1264,6 +1295,25 @@ struct TropicRaine : Module {
 		if (isPatternLocked())
 			return;
 		Module::onRandomize(e);
+	}
+};
+
+struct TropicRaineSourceDisplay : TransparentWidget {
+	TropicRaine* module = nullptr;
+	TropicRaineSourceDisplay() {
+		box.size = Vec(220.f, 14.f);
+	}
+	void drawLayer(const DrawArgs& args, int layer) override {
+		if (layer != 1) return;
+		std::string text = "Source: Fresh custom pattern";
+		if (module) text = "Source: " + module->customSourceName;
+		if (text.size() > 44) text = text.substr(0, 41) + "...";
+		std::shared_ptr<window::Font> font = APP->window ? APP->window->loadFont(asset::system("res/fonts/ShareTechMono-Regular.ttf")) : nullptr;
+		if (font) nvgFontFaceId(args.vg, font->handle);
+		nvgFontSize(args.vg, 9.f);
+		nvgFillColor(args.vg, nvgRGBA(0x22, 0x22, 0x22, 0xff));
+		nvgTextAlign(args.vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+		nvgText(args.vg, 0.f, box.size.y * 0.5f, text.c_str(), NULL);
 	}
 };
 
@@ -1349,11 +1399,16 @@ struct TropicRaineWidget : ModuleWidget {
 		addOutput(createOutputCentered<PJ301MPort>(Vec(144.f, 336.f), module, TropicRaine::RESET_OUTPUT));
 		addOutput(createOutputCentered<PJ301MPort>(Vec(186.f, 336.f), module, TropicRaine::END_OF_PATTERN_OUTPUT));
 
+		TropicRaineSourceDisplay* sourceDisplay = createWidget<TropicRaineSourceDisplay>(Vec(10.f, 362.f));
+		sourceDisplay->module = module;
+		addChild(sourceDisplay);
 	}
 
 	void appendContextMenu(Menu* menu) override {
 		TropicRaine* m = dynamic_cast<TropicRaine*>(module);
 		if (!m) return;
+		menu->addChild(new MenuSeparator);
+		menu->addChild(createMenuLabel("Custom pattern source: " + m->customSourceName));
 		menu->addChild(new MenuSeparator);
 		menu->addChild(createMenuItem("Undo last pattern edit (one level)", "", [=]() {
 			m->restoreUndoPatternSnapshot();
@@ -1364,6 +1419,7 @@ struct TropicRaineWidget : ModuleWidget {
 			m->saveUndoPatternSnapshot();
 			int bank = m->bankIndex();
 			int pat = m->patternIndex(bank);
+			m->customSourceName = m->sourceLabelForBankPattern(bank, pat);
 			for (int i = 0; i < TropicRaine::MAX_STEPS; i++) {
 				m->customPattern.step[i] = m->getBaseStep(bank, pat, i);
 			}
@@ -1374,6 +1430,7 @@ struct TropicRaineWidget : ModuleWidget {
 		menu->addChild(createMenuItem("Clear all custom pattern steps", "", [=]() {
 			if (m->isPatternLocked()) return;
 			m->saveUndoPatternSnapshot();
+			m->customSourceName = "Fresh custom pattern";
 			for (int i = 0; i < TropicRaine::MAX_STEPS; i++) {
 				m->customPattern.step[i].note = 60;
 				m->customPattern.step[i].gate = false;
