@@ -471,6 +471,10 @@ struct TropicRaine : Module {
 		return true;
 	}
 
+	bool editorSynced() const {
+		return lastBank != -1 && lastPattern != -1 && lastEditStep != -1 && lastEditBar != -1 && lastEditNote != -999;
+	}
+
 	void syncStepGateButtonsFromPattern() {
 		int bar = editBarIndex();
 		int start = bar * 16;
@@ -502,6 +506,7 @@ struct TropicRaine : Module {
 		params[EDIT_RATCHET_PARAM].setValue((float) clamp(st.ratchet - 1, 0, 3));
 		params[EDIT_CONDITION_PARAM].setValue((float) clamp(st.condition, 0, COND_COUNT - 1));
 		lastEditStep = s;
+		lastEditBar = s / 16;
 		lastEditNote = st.note;
 		lastEditGate = st.gate ? 1 : 0;
 		lastEditTie = st.tie ? 1 : 0;
@@ -516,6 +521,10 @@ struct TropicRaine : Module {
 
 	void applyStepGateButtonsToCustom() {
 		if (suppressStepButtonApply) return;
+		if (!editorSynced()) {
+			syncEditorFromCustom();
+			return;
+		}
 		if (isPatternLocked()) {
 			// Re-sync only if a button was actually moved while locked.
 			int bar = editBarIndex();
@@ -540,6 +549,7 @@ struct TropicRaine : Module {
 			int v = (int)std::round(params[STEP_GATE_BUTTON_PARAM + i].getValue());
 			v = clamp(v, 0, 1);
 			if (v == lastStepGateButtons[i]) continue;
+			// Only treat as a real edit when synced (guard above).
 			int bank = bankIndex();
 			int pat = patternIndex(bank);
 			saveUndoPatternSnapshot();
@@ -583,6 +593,10 @@ struct TropicRaine : Module {
 		int bar = editBarIndex();
 		int bank = bankIndex();
 		int pat = patternIndex(bank);
+		if (!editorSynced()) {
+			syncEditorFromCustom();
+			return;
+		}
 		if (bank != lastBank || pat != lastPattern) {
 			syncEditorFromCustom();
 			return;
@@ -1225,6 +1239,22 @@ struct TropicRaine : Module {
 		heldSwing = computeEffectiveSwing();
 		clearRatchetSchedule();
 		timeSinceLastAdvance = 0.f;
+		// Force a clean editor resync so reset/default param values are never
+		// interpreted as a user edit that could overwrite the custom pattern.
+		lastBank = -1;
+		lastPattern = -1;
+		lastEditStep = -1;
+		lastEditBar = -1;
+		lastEditNote = -999;
+		lastEditGate = -1;
+		lastEditTie = -1;
+		lastEditProb = -1.f;
+		lastEditGhost = -1;
+		lastEditRatchet = -1;
+		lastEditCondition = -1;
+		for (int i = 0; i < 16; i++) lastStepGateButtons[i] = 0;
+		suppressStepButtonApply = false;
+		syncEditorFromCustom();
 	}
 
 	void onRandomize(const Module::RandomizeEvent& e) override {
